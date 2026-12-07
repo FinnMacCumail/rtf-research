@@ -187,10 +187,41 @@ Efficiency. Tool calls separated the same three models cleanly (4.93 / 5.76 / 6.
 that survives a ceiling** — see
 [ADR-0037](../adr/0037-stratified-benchmark-v5-difficulty-not-capability.md).
 
+### Generating a set over data you cannot publish
+
+When the instance under test holds real data — real tenants, real sites, real hostnames, a custom
+field of physical lock codes — and the repository is public, a hand-written set is the wrong tool
+twice over: every question names something that cannot be committed, and every hand-computed answer
+dies at the next re-import. The v6 approach ([ADR-0048](../adr/0048-generated-benchmark-v6-real-data-outside-the-repo.md))
+keeps every rule above and changes how a question comes to exist:
+
+- **An archetype is a function over the live tables**, not a sentence. It builds a pool, picks targets
+  deterministically by seed (spread across islands, preferring unanchored objects), computes the
+  answer with live read-only calls, and renders question, three-block reference and entities from a
+  template. The filter string of every call is stored on the item, so the answer is recomputable.
+- **Hold the benchmark's own ground truth to the standard you hold the agent to.** The builder refuses
+  any scoped call whose count is not below the endpoint's unfiltered total: a filter NetBox silently
+  dropped is a build failure, never a reference answer. v5 had no such guard, and the ADR-0045 null
+  bug survived two full runs partly because reference and agent could agree on an unfiltered table.
+- **Entities by rule, not by eye**: identifiers only, a minimum length, never digit-only, never anything
+  that also appears in the question, lists bounded. The cost is that count, absence and most boolean
+  items carry no entity at all (39 of 90 in v6), so `correctness` is the primary metric throughout.
+- **The set lives outside the repository.** Records list archetype categories, not questions; sensitive
+  fields are stripped on read; a validator rejects sensitive words; and the last check before a commit
+  is a scan of every file against the source tables themselves, whole values and tokens. That scan
+  caught a "synthetic" address in a unit test that was in fact a real primary IP from the export.
+- **Provenance travels with the file** (instance, version, snapshot digest, seed, counts) and the runner
+  refuses a mismatch. A re-import is a rebuild, not a re-score.
+- **Read a first-contact ceiling as a statement about the set.** v6 scored 1.0 on all 90 on its first
+  full run; the signal that survives is cost (6 of 90 over budget, one 46-call trace), exactly as the
+  saturation section above predicts — and, per ADR-0037, nothing about discrimination between models
+  is known until a distant family has run it.
+
 **See also**: [Evaluation](evaluation.md) · [Observability](observability.md) ·
 [Phase 5 → Evaluating for Correctness](../phases/phase-5-production-deepagents/evaluation-correctness.md) ·
 [Phase 5 → GraphQL Read Path](../phases/phase-5-production-deepagents/graphql-read-path.md) ·
 [Phase 5 → Stratified Benchmark v5](../phases/phase-5-production-deepagents/stratified-benchmark-v5.md) ·
 [ADR-0030 — Model-Matrix Evaluation Harness](../adr/0030-model-matrix-evaluation-harness.md) ·
 [ADR-0033 — Reference-Grounded Correctness Evaluator](../adr/0033-reference-grounded-correctness-evaluator.md) ·
-[ADR-0037 — Stratified v5 Benchmark](../adr/0037-stratified-benchmark-v5-difficulty-not-capability.md)
+[ADR-0037 — Stratified v5 Benchmark](../adr/0037-stratified-benchmark-v5-difficulty-not-capability.md) ·
+[ADR-0048 — A Generated Benchmark over Real Data](../adr/0048-generated-benchmark-v6-real-data-outside-the-repo.md)

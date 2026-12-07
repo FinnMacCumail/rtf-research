@@ -192,6 +192,15 @@ The measurable limit is sample size, not the questions: at 90 paired items the s
 **9pp**, so separating models 3pp apart would need roughly an order of magnitude more questions —
 which is a poor trade against simply testing more varied models.
 
+## Successor over real data: v6
+
+The imported production instance (December 2026) made every v5 question meaningless there and a public
+repository made hand-written replacements unpublishable. `netbox-benchmark-v6` keeps this page's rules
+and generates its 90 questions from thirty archetype functions over the live tables, with answers
+computed behind a guard that refuses a dropped ground-truth filter and the set kept beside the data.
+v5 remains the benchmark for the demo instance and for every comparison recorded above. See
+[ADR-0048](../../adr/0048-generated-benchmark-v6-real-data-outside-the-repo.md).
+
 **See also**: [Model-Matrix Benchmarking](../../methods/benchmarking.md) ·
 [Evaluating for Correctness](evaluation-correctness.md) ·
 [GraphQL Read Path](graphql-read-path.md) ·

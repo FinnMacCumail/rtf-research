@@ -111,6 +111,13 @@ middleware** that converts NetBox filter violations into structured, recoverable
    returns the whole table. Closes the failure the schema layer (ADR-0045) cannot see; full
    v5 correctness 0.939 → 0.961 at 7 % fewer model calls and 9 % fewer prompt tokens. See
    ADR-0047.
+8. **A benchmark generated over real data the repository cannot hold** — a production export
+   (1,450 devices, 94 tenants, 5,111 cables, real names) in a second NetBox instance made the
+   hand-written v5 set meaningless there; thirty archetype functions now generate 90 questions
+   in v5's exact shape against the live instance, with every answer computed behind a guard
+   that refuses a silently dropped ground-truth filter, and the set kept beside the data. First
+   full run 1.0 on all 90 at 2,832 s agent time, read as a ceiling; the cost signal is the gate
+   for the composite-read work. See ADR-0048.
 
 ## Relationship to the other repositories
 
